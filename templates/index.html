@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Demat Tracker — PRO</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+/* ================= ROOT THEME ================= */
+
+:root{
+  --bg:#02060d;
+  --card:#071826;
+  --border:#0e2a3f;
+  --text:#bfe9ff;
+  --muted:#4f7c99;
+
+  --green:#00ffa3;
+  --red:#ff3b5c;
+  --cyan:#00e5ff;
+  --gold:#ffc857;
+
+  --font-main:'Orbitron',sans-serif;
+  --font-sub:'Rajdhani',sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:radial-gradient(circle at top,#03131f,#00060a 60%);
+  color:var(--text);
+  font-family:var(--font-sub);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ================= GRID BACKGROUND ================= */
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    linear-gradient(rgba(0,255,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,255,.05) 1px,transparent 1px);
+  background-size:40px 40px;
+  animation:gridMove 25s linear infinite;
+  pointer-events:none;
+}
+
+@keyframes gridMove{
+  from{transform:translateY(0)}
+  to{transform:translateY(40px)}
+}
+
+/* ================= HEADER ================= */
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 30px;
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+
+.logo{
+  font-family:var(--font-main);
+  font-size:22px;
+  letter-spacing:2px;
+  color:var(--cyan);
+  text-shadow:0 0 12px var(--cyan);
+}
+
+.clock{
+  color:var(--muted);
+  font-size:13px;
+}
+
+/* ================= MAIN LAYOUT ================= */
+
+main{
+  max-width:1500px;
+  margin:auto;
+  padding:25px;
+}
+
+/* ================= STATS GRID ================= */
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:16px;
+  margin-bottom:25px;
+}
+
+.card{
+  background:linear-gradient(160deg,#071826,#020d16);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  position:relative;
+  overflow:hidden;
+  transition:.3s;
+}
+
+.card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 0 18px rgba(0,255,255,.25);
+}
+
+.card h4{
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:6px;
+  letter-spacing:1px;
+}
+
+.card .value{
+  font-family:var(--font-main);
+  font-size:22px;
+}
+
+/* ================= TABLE ================= */
+
+.table-wrap{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:25px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+thead{
+  color:var(--muted);
+  font-size:12px;
+  border-bottom:1px solid var(--border);
+}
+
+th,td{
+  padding:12px;
+  text-align:left;
+}
+
+tbody tr{
+  border-bottom:1px solid #081d2c;
+  transition:.2s;
+}
+
+tbody tr:hover{
+  background:rgba(0,255,255,.04);
+}
+
+.green{color:var(--green)}
+.red{color:var(--red)}
+
+/* ================= PANELS ================= */
+
+.panels{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:16px;
+  margin-bottom:25px;
+}
+
+.panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+}
+
+.panel h3{
+  font-family:var(--font-main);
+  margin-bottom:12px;
+  font-size:14px;
+  color:var(--cyan);
+}
+
+/* ================= INPUTS ================= */
+
+input{
+  width:100%;
+  margin-bottom:10px;
+  padding:10px;
+  background:#010c15;
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--text);
+}
+
+button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  font-family:var(--font-main);
+  cursor:pointer;
+  transition:.25s;
+}
+
+.buy{background:var(--green);color:#000}
+.sell{background:var(--red);color:#fff}
+.fund{background:var(--gold);color:#000}
+
+button:hover{opacity:.85}
+
+/* ================= CHART ================= */
+
+.chart-box{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  margin-bottom:25px;
+}
+
+/* ================= LOG ================= */
+
+.log{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  max-height:200px;
+  overflow:auto;
+}
+
+.log-item{
+  font-size:12px;
+  margin-bottom:6px;
+  color:var(--muted);
+}
+
+footer{
+  text-align:center;
+  padding:20px;
+  color:#345;
+  font-size:11px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">SMART DEMAT — PRO</div>
+  <div class="clock" id="clock">--:--:--</div>
+</header>
+
+<main>
+
+<!-- ================= STATS ================= -->
+
+<div class="stats">
+  <div class="card"><h4>CASH</h4><div class="value" id="cash">—</div></div>
+  <div class="card"><h4>INVESTED</h4><div class="value" id="invested">—</div></div>
+  <div class="card"><h4>MARKET VALUE</h4><div class="value" id="current">—</div></div>
+  <div class="card"><h4>P&L</h4><div class="value" id="pnl">—</div></div>
+</div>
+
+<!-- ================= TABLE ================= -->
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Price</th>
+<th>Qty</th>
+<th>Avg</th>
+<th>P&L</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+<tr><td colspan="5">Loading…</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ================= PANELS ================= -->
+
+<div class="panels">
+
+<div class="panel">
+<h3>Manual Buy</h3>
+<input id="buySym" placeholder="Symbol">
+<input id="buyQty" type="number" placeholder="Qty">
+<button class="buy" onclick="trade('buy')">BUY</button>
+</div>
+
+<div class="panel">
+<h3>Manual Sell</h3>
+<input id="sellSym" placeholder="Symbol">
+<input id="sellQty" type="number" placeholder="Qty">
+<button class="sell" onclick="trade('sell')">SELL</button>
+</div>
+
+<div class="panel">
+<h3>Add Funds</h3>
+<input id="fundAmt" type="number" placeholder="Amount">
+<button class="fund" onclick="addFunds()">ADD FUNDS</button>
+</div>
+
+</div>
+
+<!-- ================= CHART ================= -->
+
+<div class="chart-box">
+<canvas id="chart"></canvas>
+</div>
+
+<!-- ================= LOG ================= -->
+
+<div class="log" id="log"></div>
+
+</main>
+
+<footer>PRO FUTURISTIC DASHBOARD · EDUCATIONAL USE ONLY</footer>
+
+<script>
+
+/* CLOCK */
+setInterval(()=>{
+document.getElementById("clock").textContent =
+new Date().toLocaleTimeString();
+},1000);
+
+/* FETCH PORTFOLIO */
+
+async function load(){
+const r = await fetch("/api/portfolio");
+const d = await r.json();
+
+cash.textContent = "₹"+d.cash_balance;
+invested.textContent = "₹"+d.total_invested;
+current.textContent = "₹"+d.total_current;
+pnl.textContent = "₹"+d.total_pnl;
+
+tableBody.innerHTML = d.holdings.map(h=>`
+<tr>
+<td>${h.symbol}</td>
+<td>${h.price}</td>
+<td>${h.qty}</td>
+<td>${h.avg_price}</td>
+<td class="${h.pnl>=0?'green':'red'}">${h.pnl}</td>
+</tr>`).join("");
+
+updateChart(d.holdings);
+}
+
+setInterval(load,15000);
+load();
+
+/* TRADING */
+
+async function trade(type){
+const sym = document.getElementById(type==="buy"?"buySym":"sellSym").value;
+const qty = document.getElementById(type==="buy"?"buyQty":"sellQty").value;
+
+await fetch("/api/"+type,{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({symbol:sym,qty:qty})
+});
+
+load();
+}
+
+/* FUNDS */
+
+async function addFunds(){
+const amt = fundAmt.value;
+await fetch("/api/add-funds",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({amount:amt})
+});
+load();
+}
+
+/* CHART */
+
+let chart;
+
+function updateChart(holdings){
+
+const labels = holdings.map(h=>h.symbol);
+const data = holdings.map(h=>h.current);
+
+if(chart) chart.destroy();
+
+chart = new Chart(document.getElementById("chart"),{
+type:"bar",
+data:{labels,datasets:[{data}]},
+options:{plugins:{legend:{display:false}}}
+});
+}
+
+</script>
+
+</body>
+</html>

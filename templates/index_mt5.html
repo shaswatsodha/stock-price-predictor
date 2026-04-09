@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MT5 Trade Tab View</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  background:#0f172a;
+  font-family:Arial;
+  color:white;
+}
+
+header{
+  background:#111827;
+  padding:15px 25px;
+  font-weight:bold;
+}
+
+.container{padding:25px;}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,td{
+  padding:10px;
+  text-align:left;
+}
+
+th{
+  background:#1e293b;
+}
+
+tr:nth-child(even){
+  background:#1f2937;
+}
+
+.buy{color:#22c55e;font-weight:bold;}
+.sell{color:#ef4444;font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<header>MT5 TOOLBOX — TRADE TAB</header>
+
+<div class="container">
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Ticket</th>
+<th>Time</th>
+<th>Type</th>
+<th>Volume</th>
+<th>Price</th>
+<th>S/L</th>
+<th>T/P</th>
+<th>Current Price</th>
+<th>Profit</th>
+</tr>
+</thead>
+<tbody id="tradeTable">
+<tr><td colspan="10">Loading...</td></tr>
+</tbody>
+</table>
+</div>
+
+<script>
+
+async function loadTrades(){
+  const res = await fetch("/api/trades");
+  const data = await res.json();
+
+  const table = document.getElementById("tradeTable");
+
+  if(data.length===0){
+    table.innerHTML="<tr><td colspan='10'>No open positions</td></tr>";
+    return;
+  }
+
+  table.innerHTML=data.map(t=>`
+    <tr>
+      <td>${t.symbol}</td>
+      <td>${t.ticket}</td>
+      <td>${t.time}</td>
+      <td class="${t.type==='BUY'?'buy':'sell'}">${t.type}</td>
+      <td>${t.volume}</td>
+      <td>${t.price}</td>
+      <td>${t.sl}</td>
+      <td>${t.tp}</td>
+      <td>${t.current_price}</td>
+      <td class="${t.profit>=0?'buy':'sell'}">${t.profit.toFixed(2)}</td>
+    </tr>
+  `).join("");
+}
+
+setInterval(loadTrades,2000);
+loadTrades();
+
+</script>
+
+</body>
+</html>
